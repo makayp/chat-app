@@ -25,7 +25,11 @@ export async function uploadMedia(req: Request, res: Response) {
 
 export async function getMedia(req: Request, res: Response) {
   const { filename } = req.params;
-  const imagePath = path.join(__dirname, '../../uploads', filename);
+  if (!/^[^/\\]+\.(?:png|jpe?g|pdf)$/i.test(filename)) {
+    res.status(404).end();
+    return;
+  }
+  const imagePath = path.join('/data', process.env.DATA_SCOPE!, 'uploads', filename);
 
   if (!fs.existsSync(imagePath)) {
     res.status(404).send('File not found');

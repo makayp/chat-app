@@ -11,7 +11,7 @@ interface Session {
 
 export default class PersistentSessionStore {
   private sessions = new Map<string, Session>();
-  private readonly filePath = path.join(__dirname, '../../data/sessions.json');
+  private readonly filePath = path.join('/data', process.env.DATA_SCOPE!, 'sessions/sessions.json');
 
   constructor() {
     console.log('Initializing PersistentSessionStore');

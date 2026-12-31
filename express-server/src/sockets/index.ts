@@ -10,7 +10,6 @@ export default function initSocket(io: Server) {
 
   io.on('connection', (socket) => {
     const { userId, username, sessionId } = socket;
-    console.log(`User ${username} connected with session ID: ${sessionId}`);
 
     socket.use(chatMiddleware(roomStore, socket));
 

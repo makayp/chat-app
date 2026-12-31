@@ -1,4 +1,5 @@
 import http from 'http';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 import cors from 'cors';
 import initSocket from './sockets';
@@ -31,6 +32,17 @@ app.use(express.json());
 app.use('/api', uploadRoute);
 
 // WebSockets
+
+// The protected Vercel preview issues a short-lived, app-specific admission ticket.
+io.use((socket, next) => {
+  const ticket = String(socket.handshake.auth.ticket || '');
+  const parts = /^(\d{13})\.([a-f0-9]{64})$/.exec(ticket);
+  const key = process.env.CHAT_TICKET_KEY;
+  if (!parts || !key || Number(parts[1]) < Date.now()) return next(new Error('Preview access required'));
+  const expected = createHmac('sha256', key).update('chat:' + parts[1]).digest();
+  if (!timingSafeEqual(expected, Buffer.from(parts[2], 'hex'))) return next(new Error('Preview access required'));
+  next();
+});
 initSocket(io);
 
 // Error handling

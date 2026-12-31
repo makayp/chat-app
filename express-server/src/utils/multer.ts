@@ -1,10 +1,11 @@
 import fs from 'fs';
+import { randomUUID } from 'node:crypto';
 import path from 'path';
 import multer, { FileFilterCallback } from 'multer';
 import { Request } from 'express';
 
 // Directory to store uploads securely
-const uploadDir = path.join(__dirname, '../../uploads');
+const uploadDir = path.join('/data', process.env.DATA_SCOPE!, 'uploads');
 
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true }); // Ensure nested dirs are created too
@@ -16,10 +17,8 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    const baseName = path.basename(file.originalname, ext).replace(/\s+/g, '_');
-    const safeName = `${Date.now()}-${baseName}${ext}`;
-    cb(null, safeName);
+    const ext = file.mimetype === 'image/png' ? 'png' : file.mimetype === 'image/jpeg' ? 'jpg' : 'pdf';
+    cb(null, randomUUID() + '.' + ext);
   },
 });
 
