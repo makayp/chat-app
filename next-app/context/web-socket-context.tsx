@@ -62,11 +62,15 @@ export default function WebSocketProvider({
     }));
 
     // Create new WebSocket connection
+    const socketAuth = (send: (data: object) => void) => {
+      const current = JSON.parse(localStorage.getItem('session') || '{}');
+      fetch('/api/ticket', {method:'POST'}).then(r=>r.json())
+        .then(({ticket})=>send({...current, ticket})).catch(()=>send({}));
+    };
     ws.current = io(url, {
-      auth: {
-        sessionId: sessionId,
-        username,
-      },
+      path: '/live/chat/socket.io',
+      transports: ['websocket'],
+      auth: socketAuth,
       autoConnect: false,
       reconnectionAttempts: 5,
     });
@@ -146,10 +150,7 @@ export default function WebSocketProvider({
 
     ws.current.on('session', ({ sessionId, userId, username }) => {
       if (!ws.current) return;
-      ws.current.auth = {
-        sessionId,
-        username,
-      };
+      ws.current.auth = socketAuth;
       setSession({
         sessionId,
         userId,
